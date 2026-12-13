@@ -1,0 +1,1450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Missing Billionaires — Waypoints Books</title>
+<link rel="stylesheet" href="../../assets/page.css" />
+<script type="application/json" id="page-meta">
+{
+  "title": "The Missing Billionaires",
+  "description": "Why investment sizing—not security selection—drives long-term wealth, covering expected utility theory, the Merton share, CRRA risk aversion, and lifetime dynamic programming.",
+  "tags": ["finance", "investing", "decision-theory", "interactive"],
+  "date": "2026-12-13"
+}
+</script>
+<style>
+  /* ==========================================================================
+     Design Tokens & Editorial Base (Zero External Dependencies)
+     ========================================================================== */
+  :root {
+    --bg-ivory: #FAF9F6;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #F3F2EE;
+    --ink-primary: #111827;
+    --ink-secondary: #374151;
+    --ink-muted: #525B6B;
+    --border-light: #E5E3DC;
+    --border-strong: #D1CFC7;
+    --accent-forest: #0F766E;
+    --accent-forest-dark: #115E59;
+    --accent-forest-soft: rgba(15, 118, 110, 0.08);
+    --accent-gold: #B45309;
+    --accent-gold-soft: rgba(180, 83, 9, 0.08);
+    --accent-red: #B91C1C;
+    --accent-red-soft: #FEF2F2;
+    --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --radius-sm: 0.5rem;
+    --radius-md: 0.85rem;
+    --radius-lg: 1.15rem;
+    --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.06), 0 1px 2px rgba(17, 24, 39, 0.04);
+    --shadow-md: 0 6px 18px rgba(17, 24, 39, 0.08);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-ivory);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Reading Progress Bar */
+  #progress-bar-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: rgba(209, 207, 199, 0.5);
+    z-index: 100;
+  }
+
+  #reading-progress {
+    height: 100%;
+    width: 0%;
+    background: var(--accent-forest);
+    transition: width 0.1s ease-out;
+  }
+
+  /* Fallback styling for Waypoints-Books shared topbar */
+  .kb-topbar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.65rem 1.25rem;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border-light);
+    background: rgba(250, 249, 246, 0.94);
+    width: 100%;
+    transition: color 0.15s ease;
+  }
+
+  .kb-topbar:hover {
+    color: var(--accent-forest);
+  }
+
+  /* Main Layout */
+  .page-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2.25rem 1.25rem 4rem;
+  }
+
+  @media (min-width: 640px) {
+    .page-container {
+      padding: 3rem 2rem 5rem;
+    }
+  }
+
+  /* Typography */
+  h1, h2, h3 {
+    font-family: var(--font-serif);
+    color: var(--ink-primary);
+    margin-top: 0;
+    line-height: 1.22;
+  }
+
+  h1 {
+    font-size: clamp(2.1rem, 5vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.6rem;
+  }
+
+  h2 {
+    font-size: clamp(1.55rem, 3.2vw, 2.05rem);
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+  }
+
+  h3 {
+    font-size: 1.18rem;
+    font-weight: 700;
+    margin-bottom: 0.55rem;
+  }
+
+  p {
+    margin-top: 0;
+    margin-bottom: 0.9rem;
+    color: var(--ink-secondary);
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+
+  strong {
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  code, .mono {
+    font-family: var(--font-mono);
+  }
+
+  /* Hero Header */
+  .hero {
+    text-align: center;
+    padding-bottom: 2.25rem;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .hero-kicker {
+    display: inline-block;
+    padding: 0.25rem 0.85rem;
+    border-radius: 9999px;
+    background: var(--accent-gold-soft);
+    color: var(--accent-gold);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+
+  .hero-subtitle {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.1rem, 2.4vw, 1.38rem);
+    color: var(--ink-muted);
+    max-width: 680px;
+    margin: 0 auto 1.25rem;
+  }
+
+  .hero-meta {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-meta p {
+    margin-bottom: 0.25rem;
+    color: var(--ink-muted);
+  }
+
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.9rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .dot-forest { background: var(--accent-forest); }
+  .dot-gold { background: var(--accent-gold); }
+
+  /* Compact Table of Contents + Print Action */
+  .toc-bar {
+    margin-top: 1.75rem;
+    padding: 1rem 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    text-align: left;
+  }
+
+  .toc-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 1rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .toc-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin-right: 0.25rem;
+  }
+
+  .toc-links a {
+    color: var(--ink-secondary);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .toc-links a:hover {
+    color: var(--accent-forest);
+    text-decoration: underline;
+  }
+
+  .btn-print {
+    padding: 0.4rem 0.9rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-ivory);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-print:hover {
+    border-color: var(--accent-forest);
+    color: var(--accent-forest);
+    background: var(--bg-card);
+  }
+
+  /* Sections */
+  section {
+    padding: 2.75rem 0;
+    border-bottom: 1px solid var(--border-light);
+    scroll-margin-top: 1.5rem;
+  }
+
+  section:last-of-type {
+    border-bottom: none;
+  }
+
+  .section-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .section-eyebrow span {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent-forest);
+  }
+
+  .section-eyebrow::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border-light);
+  }
+
+  /* Grids & Cards */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (min-width: 680px) {
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 1.4rem 1.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card-dark {
+    background: var(--ink-primary);
+    color: #F9FAFB;
+    border: 1px solid #1F2937;
+    border-radius: var(--radius-lg);
+    padding: 1.4rem 1.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card-dark h3 {
+    color: #FFFFFF;
+  }
+
+  .card-dark p {
+    color: #D1D5DB;
+    font-size: 0.92rem;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.6rem;
+  }
+
+  .pill-red { background: var(--accent-red-soft); color: var(--accent-red); }
+  .pill-forest { background: var(--accent-forest-soft); color: var(--accent-forest); }
+  .pill-gold { background: var(--accent-gold-soft); color: var(--accent-gold); }
+
+  /* Blockquote */
+  .pull-quote {
+    margin: 1.5rem 0;
+    padding: 1.15rem 1.4rem;
+    border-left: 4px solid var(--accent-forest);
+    background: var(--accent-forest-soft);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+
+  .pull-quote p {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.12rem;
+    color: var(--ink-primary);
+    margin: 0;
+  }
+
+  /* Callout Boxes */
+  .callout-gold {
+    background: var(--accent-gold-soft);
+    border: 1px solid rgba(180, 83, 9, 0.28);
+    border-radius: var(--radius-lg);
+    padding: 1.4rem 1.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .callout-forest {
+    background: var(--accent-forest-soft);
+    border: 1px solid rgba(15, 118, 110, 0.25);
+    border-radius: var(--radius-lg);
+    padding: 1.4rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Coin Flip Stat Tiles */
+  .stat-tile {
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-light);
+  }
+
+  .stat-tile.red { background: var(--accent-red-soft); border-color: #FECACA; }
+  .stat-tile.forest { background: var(--accent-forest-soft); border-color: rgba(15, 118, 110, 0.3); }
+  .stat-tile.gold { background: var(--accent-gold-soft); border-color: rgba(180, 83, 9, 0.3); }
+
+  .stat-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.25rem;
+  }
+
+  .stat-value {
+    font-family: var(--font-mono);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+  }
+
+  .stat-tile.red .stat-label, .stat-tile.red .stat-value { color: var(--accent-red); }
+  .stat-tile.forest .stat-label, .stat-tile.forest .stat-value { color: var(--accent-forest); }
+  .stat-tile.gold .stat-label, .stat-tile.gold .stat-value { color: var(--accent-gold); }
+
+  .stat-desc {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    margin: 0;
+  }
+
+  /* Formula Banner */
+  .formula-banner {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem 1.5rem;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 1.5rem;
+  }
+
+  .formula-box {
+    display: inline-block;
+    margin: 0.85rem 0;
+    padding: 0.9rem 1.6rem;
+    background: var(--bg-ivory);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    font-family: var(--font-mono);
+    font-size: clamp(1.35rem, 3.5vw, 1.95rem);
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .formula-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.5rem;
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+    margin-top: 0.4rem;
+  }
+
+  /* CRRA Spectrum Grid */
+  .crra-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .crra-grid {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+
+  .crra-item {
+    text-align: center;
+    padding: 0.85rem 0.6rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-light);
+    background: var(--bg-subtle);
+  }
+
+  .crra-item.kelly { background: var(--accent-gold-soft); border-color: rgba(180, 83, 9, 0.3); }
+  .crra-item.merton { background: var(--accent-forest-soft); border-color: rgba(15, 118, 110, 0.3); }
+  .crra-item.typical {
+    background: var(--accent-forest);
+    border-color: var(--accent-forest);
+    color: #FFFFFF;
+    grid-column: span 2;
+  }
+
+  @media (min-width: 640px) {
+    .crra-item.typical { grid-column: span 1; }
+  }
+
+  .crra-gamma {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .crra-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-top: 0.2rem;
+  }
+
+  .crra-sub {
+    font-size: 0.72rem;
+    opacity: 0.85;
+    margin-top: 0.15rem;
+  }
+
+  /* Interactive Merton Explorer */
+  .explorer-card {
+    background: var(--bg-card);
+    border: 2px solid rgba(15, 118, 110, 0.32);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+
+  .explorer-header {
+    background: var(--ink-primary);
+    color: #FFFFFF;
+    padding: 1.15rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+  }
+
+  .explorer-header h3 {
+    color: #FFFFFF;
+    margin: 0;
+  }
+
+  .preset-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .preset-btn {
+    padding: 0.32rem 0.75rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.08);
+    color: #F9FAFB;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .preset-btn:hover {
+    background: var(--accent-forest);
+    border-color: var(--accent-forest);
+  }
+
+  .preset-btn.reset-btn {
+    border-color: rgba(251, 191, 36, 0.5);
+    color: #FDE68A;
+  }
+
+  .preset-btn.reset-btn:hover {
+    background: var(--accent-gold);
+    border-color: var(--accent-gold);
+    color: #FFFFFF;
+  }
+
+  .explorer-body {
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    align-items: center;
+  }
+
+  @media (min-width: 760px) {
+    .explorer-body {
+      grid-template-columns: 1fr 1fr;
+      padding: 1.85rem;
+    }
+  }
+
+  .slider-group {
+    margin-bottom: 1.35rem;
+  }
+
+  .slider-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.45rem;
+  }
+
+  .slider-header label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .slider-val {
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--accent-forest);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    border-radius: 9999px;
+    background: #E5E7EB;
+    outline: none;
+    accent-color: var(--accent-forest);
+    cursor: pointer;
+  }
+
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+    margin-top: 0.25rem;
+  }
+
+  .explorer-results {
+    background: var(--bg-ivory);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+  }
+
+  .result-kpis {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .kpi-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem;
+  }
+
+  .kpi-label {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .kpi-number {
+    font-family: var(--font-mono);
+    font-size: clamp(1.35rem, 3vw, 1.75rem);
+    font-weight: 700;
+    color: var(--accent-forest);
+  }
+
+  .kpi-number.dark {
+    color: var(--ink-primary);
+  }
+
+  .alloc-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+
+  .alloc-bar-track {
+    width: 100%;
+    height: 14px;
+    background: #E5E7EB;
+    border-radius: 9999px;
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 1rem;
+  }
+
+  .alloc-bar-eq {
+    height: 100%;
+    background: var(--accent-forest);
+    transition: width 0.2s ease;
+  }
+
+  .alloc-bar-lev {
+    height: 100%;
+    background: var(--accent-gold);
+    transition: width 0.2s ease;
+  }
+
+  .explorer-note {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem;
+    font-size: 0.82rem;
+    color: var(--ink-secondary);
+    line-height: 1.5;
+  }
+
+  /* Comparison Table */
+  .table-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 620px;
+    font-size: 0.9rem;
+  }
+
+  thead tr {
+    background: var(--ink-primary);
+    color: #FFFFFF;
+    text-align: left;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  th, td {
+    padding: 0.95rem 1.15rem;
+    vertical-align: top;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--border-light);
+  }
+
+  tbody tr:hover {
+    background: rgba(250, 249, 246, 0.7);
+  }
+
+  td.col-dim {
+    font-weight: 700;
+    color: var(--ink-primary);
+    width: 22%;
+  }
+
+  td.col-conv {
+    color: var(--ink-muted);
+    width: 39%;
+  }
+
+  td.col-book {
+    color: var(--ink-primary);
+    font-weight: 500;
+    background: rgba(15, 118, 110, 0.035);
+    width: 39%;
+  }
+
+  /* Footer */
+  .page-footer {
+    margin-top: 2rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--border-light);
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .page-footer .book-cite {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--ink-primary);
+    margin-bottom: 0.25rem;
+  }
+
+  /* Print Styles */
+  @media print {
+    #progress-bar-container,
+    .kb-topbar,
+    .btn-print,
+    .preset-group,
+    .slider-controls,
+    .no-print {
+      display: none !important;
+    }
+
+    body {
+      background: #FFFFFF !important;
+      color: #000000 !important;
+      font-size: 11pt;
+    }
+
+    .page-container {
+      max-width: 100%;
+      padding: 0;
+    }
+
+    .card, .formula-banner, .explorer-card, .table-wrap {
+      box-shadow: none !important;
+      break-inside: avoid;
+    }
+
+    .explorer-body {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar-container" aria-hidden="true">
+  <div id="reading-progress"></div>
+</div>
+
+<a class="kb-topbar" href="../../index.html">← Waypoints Books</a>
+
+<main class="page-container" id="top">
+
+  <!-- HERO / THESIS HEADER -->
+  <header class="hero">
+    <div class="hero-kicker">Book Summary &amp; Study Guide</div>
+    <h1>The Missing Billionaires</h1>
+    <p class="hero-subtitle">
+      A Guide to Better Financial Decisions: Why Investment Sizing—Not Security Selection—Separates Generational Wealth from Ruin
+    </p>
+    <div class="hero-meta">
+      <p><strong>Authors:</strong> Victor Haghani &amp; James White</p>
+      <p><strong>Foundations:</strong> John Kelly (1956), Robert C. Merton &amp; Paul Samuelson (1969)</p>
+    </div>
+
+    <div class="badge-row">
+      <span class="badge"><span class="dot dot-forest"></span> Expected Utility &gt; Expected Value</span>
+      <span class="badge"><span class="dot dot-gold"></span> Fractional Betting (Wealth-Based Sizing)</span>
+      <span class="badge"><span class="dot dot-forest"></span> Dynamic Allocation Over Age Rules</span>
+    </div>
+
+    <!-- Core Premise Summary Cards -->
+    <div class="grid-2" style="text-align: left; margin-top: 1.75rem;">
+      <div class="card">
+        <h3>The Missing Billionaires Mystery</h3>
+        <p style="font-size: 0.92rem;">
+          In 1900, there were roughly <strong>4,000 millionaires</strong> in the United States—families like the Vanderbilts who commanded vast industrial fortunes. Had their wealth simply been invested in a diversified stock market portfolio and spent responsibly, there should be thousands of billionaire descendants today. Instead, the Vanderbilt fortune vanished within generations—not because markets failed, but due to <strong>poor risk sizing, overspending, and under-diversification</strong>.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Academic Consensus vs. Popular Finance</h3>
+        <p style="font-size: 0.92rem;">
+          Popular personal finance books offer mixed, often contradictory rules of thumb. By contrast, <strong>academic financial economics</strong> has largely agreed on the optimal framework for decades—building on Kelly (1956) and Merton (1969). This book sits firmly in the academic camp and focuses on <strong>investment sizing, not security selection</strong>.
+        </p>
+      </div>
+    </div>
+
+    <!-- Compact Table of Contents -->
+    <nav class="toc-bar" aria-label="Table of contents">
+      <div class="toc-links">
+        <span class="toc-label">Contents:</span>
+        <a href="#sec-utility">1. EV vs. Utility</a>
+        <a href="#sec-merton">2. Merton Share &amp; CRRA</a>
+        <a href="#sec-explorer">3. Interactive Explorer</a>
+        <a href="#sec-behavioral">4. Behavioral &amp; LTCM</a>
+        <a href="#sec-lifetime">5. Lifetime Utility</a>
+        <a href="#sec-comparison">6. Conventional vs. Book</a>
+      </div>
+      <button type="button" class="btn-print" onclick="window.print()">Print Guide</button>
+    </nav>
+  </header>
+
+  <!-- SECTION 1: EXPECTED VALUE VS. EXPECTED UTILITY -->
+  <section id="sec-utility">
+    <div class="section-eyebrow"><span>Section 01</span></div>
+    <h2>Expected Value vs. Expected Utility</h2>
+
+    <div class="grid-2">
+      <div class="card">
+        <span class="pill pill-red">The Trap</span>
+        <h3>Why Maximizing Expected Value Fails</h3>
+        <p style="font-size: 0.92rem;">
+          Maximizing Expected Value (EV) means maximizing the <strong>arithmetic average</strong> of all possible outcomes. In wealth management, this is dangerous: a strategy can have a massive positive EV while leaving you completely broke in almost every realistic scenario. <em>Most outcomes can be zero and still maximize expected value.</em>
+        </p>
+      </div>
+      <div class="card">
+        <span class="pill pill-forest">The Solution</span>
+        <h3>Bernoulli &amp; The St. Petersburg Paradox</h3>
+        <p style="font-size: 0.92rem;">
+          Daniel Bernoulli introduced <strong>Utility Theory</strong> and solved the St. Petersburg Paradox using <strong>Log Utility</strong>. Each additional dollar adds less happiness (<em>diminishing marginal utility</em>) than the last, while losing dollars hurts disproportionately more.
+        </p>
+      </div>
+    </div>
+
+    <!-- 60% Biased Coin Experiment -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <span class="pill pill-forest">Classic Experiment</span>
+      <h3>The 60% Biased Coin Toss &amp; Fractional Betting</h3>
+      <p style="font-size: 0.92rem; margin-bottom: 1.15rem;">
+        Participants were given a starting bankroll to bet on a coin that lands on heads 60% of the time. Even with a massive mathematical edge, how they <em>sized</em> their bets determined whether they grew rich or went bust:
+      </p>
+
+      <div class="grid-3">
+        <div class="stat-tile red">
+          <div class="stat-label">Fixed Absolute Bet ($4)</div>
+          <div class="stat-value">7% Ruin</div>
+          <p class="stat-desc">Betting a fixed dollar amount regardless of bankroll size created a 7% chance of going completely broke.</p>
+        </div>
+        <div class="stat-tile forest">
+          <div class="stat-label">Fractional Betting (10%–20%)</div>
+          <div class="stat-value">~0% Ruin</div>
+          <p class="stat-desc">Betting a fixed <em>fraction</em> of current wealth scaled down after losses and up after wins—delivering the best outcomes.</p>
+        </div>
+        <div class="stat-tile gold">
+          <div class="stat-label">Maximizing Median Wealth</div>
+          <div class="stat-value">20% (Kelly)</div>
+          <p class="stat-desc">Maximizing median wealth arrives directly at the <strong>Kelly Criterion</strong> (<code class="mono">2p - 1 = 20%</code>).</p>
+        </div>
+      </div>
+
+      <div style="padding: 0.9rem 1.1rem; background: var(--bg-ivory); border: 1px solid var(--border-light); border-radius: var(--radius-sm); font-size: 0.9rem;">
+        <strong>Stock Market Analogy:</strong> Investing in equities is remarkably similar to this biased coin—roughly analogous to a <strong>60% chance of a +10% return</strong> and a <strong>40% chance of a -10% loss</strong> over any given 6-month period.
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: THE MERTON SHARE & OPTIMAL SIZING -->
+  <section id="sec-merton">
+    <div class="section-eyebrow"><span>Section 02</span></div>
+    <h2>The Merton Share &amp; Optimal Sizing</h2>
+
+    <!-- Merton Share Formula Banner -->
+    <div class="formula-banner">
+      <div style="font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted);">
+        The Merton Share (Optimal Risky Allocation)
+      </div>
+      <div class="formula-box">
+        k* = <span style="color: var(--accent-forest);">&mu;</span> / (<span style="color: var(--accent-gold);">&gamma;</span> &middot; &sigma;&sup2;)
+      </div>
+      <div class="formula-legend">
+        <span><strong class="mono" style="color: var(--accent-forest);">&mu;</strong> = Expected excess return</span>
+        <span><strong class="mono" style="color: var(--ink-primary);">&sigma;&sup2;</strong> = Variance (std. dev. squared)</span>
+        <span><strong class="mono" style="color: var(--accent-gold);">&gamma;</strong> = Coefficient of relative risk aversion</span>
+      </div>
+    </div>
+
+    <!-- CRRA Risk Aversion Spectrum Card (DIRECTLY BELOW Merton Share Equation) -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <h3>The CRRA Risk Aversion Spectrum (&gamma;)</h3>
+      <p style="font-size: 0.92rem;">
+        Log utility is one option within the <strong>Constant Relative Risk Aversion (CRRA)</strong> risk utility family. Your personal <code class="mono">&gamma;</code> scales the Merton share down from the aggressive Kelly benchmark:
+      </p>
+      <div class="crra-grid">
+        <div class="crra-item">
+          <div class="crra-gamma" style="color: var(--accent-red);">&gamma; &lt; 0</div>
+          <div class="crra-title">Risk-Seeking</div>
+          <div class="crra-sub">Loves gambles</div>
+        </div>
+        <div class="crra-item">
+          <div class="crra-gamma" style="color: var(--accent-gold);">&gamma; = 0</div>
+          <div class="crra-title">Risk-Neutral</div>
+          <div class="crra-sub">EV maximizer</div>
+        </div>
+        <div class="crra-item kelly">
+          <div class="crra-gamma" style="color: var(--accent-gold);">&gamma; = 1</div>
+          <div class="crra-title">Log Utility</div>
+          <div class="crra-sub">Full Kelly</div>
+        </div>
+        <div class="crra-item merton">
+          <div class="crra-gamma" style="color: var(--accent-forest);">&gamma; = 2</div>
+          <div class="crra-title">Half-Kelly</div>
+          <div class="crra-sub">Merton baseline</div>
+        </div>
+        <div class="crra-item typical">
+          <div class="crra-gamma">&gamma; &approx; 3</div>
+          <div class="crra-title">Typical Investor</div>
+          <div class="crra-sub">Most people</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Key Mathematical Takeaways -->
+    <div class="grid-2">
+      <div class="card">
+        <h3>Return Scales with Volatility Squared</h3>
+        <p style="font-size: 0.92rem;">
+          The Merton share is mean divided by variance (matching the Kelly criterion when risk preference <code class="mono">&gamma; = 1</code>). Because <code class="mono">&sigma;&sup2;</code> is in the denominator, expected excess return must rise with the <strong>square of standard deviation</strong> to justify the same allocation.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Non-Normal Returns &amp; Fat Tails</h3>
+        <p style="font-size: 0.92rem;">
+          The textbook Merton share assumes normally distributed returns. When real-world markets exhibit <strong>non-normal returns</strong>—fat tails, negative skew, or sudden crash risk—optimal position sizing must be dialed back to protect against catastrophic utility loss.
+        </p>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 0;">
+      <div class="callout-forest" style="margin-bottom: 0;">
+        <h3>Dynamic Allocation &amp; The CAPE Ratio</h3>
+        <p style="font-size: 0.92rem;">
+          The Merton share is <strong>not time-horizon dependent</strong>—it does not depend on your age. However, as expected returns change, your equity share should adjust dynamically. The authors recommend a dynamic allocation using the <strong>Shiller CAPE ratio</strong> as a practical proxy for expected future stock returns.
+        </p>
+      </div>
+      <div class="card-dark">
+        <div style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #34D399; margin-bottom: 0.35rem;">Core Yardstick</div>
+        <h3>Certainty Equivalent (CE) Return</h3>
+        <p>
+          The guaranteed, risk-free return that delivers the exact same expected utility as a risky portfolio. Evaluating investments by their <strong>Certainty Equivalent Return</strong> automatically penalizes volatility drag and excessive risk.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: INTERACTIVE MERTON SHARE & SIZING EXPLORER -->
+  <section id="sec-explorer">
+    <div class="section-eyebrow"><span>Section 03</span></div>
+    <h2>Interactive Merton Share &amp; Sizing Explorer</h2>
+    <p style="margin-bottom: 1.25rem;">
+      Adjust expected excess return (<code class="mono">&mu;</code>), annual volatility (<code class="mono">&sigma;</code>), and your personal risk aversion (<code class="mono">&gamma;</code>) to see how optimal equity sizing and Certainty Equivalent Return respond. Your settings are saved automatically in your browser.
+    </p>
+
+    <div class="explorer-card">
+      <div class="explorer-header">
+        <div>
+          <div style="font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: #34D399;">Interactive Model</div>
+          <h3>Merton Share Calculator</h3>
+        </div>
+        <div class="preset-group">
+          <button type="button" class="preset-btn" data-preset="typical">Typical Investor (&gamma;=3)</button>
+          <button type="button" class="preset-btn" data-preset="merton">Merton Baseline (&gamma;=2)</button>
+          <button type="button" class="preset-btn" data-preset="kelly">Kelly / Log Utility (&gamma;=1)</button>
+          <button type="button" class="preset-btn" data-preset="high-cape">High CAPE / Low Return</button>
+          <button type="button" class="preset-btn reset-btn" id="btn-reset">Reset</button>
+        </div>
+      </div>
+
+      <div class="explorer-body">
+        <!-- Sliders -->
+        <div class="slider-controls">
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="slider-mu">Expected Excess Return (&mu;)</label>
+              <span class="slider-val" id="val-mu">4.5%</span>
+            </div>
+            <input type="range" id="slider-mu" min="0" max="12" step="0.1" value="4.5" />
+            <div class="slider-ticks"><span>0.0%</span><span>6.0%</span><span>12.0%</span></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="slider-sigma">Annual Volatility (&sigma;)</label>
+              <span class="slider-val" id="val-sigma" style="color: var(--ink-primary);">16.0%</span>
+            </div>
+            <input type="range" id="slider-sigma" min="5" max="35" step="0.5" value="16.0" />
+            <div class="slider-ticks"><span>5%</span><span>20%</span><span>35%</span></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="slider-gamma">Risk Aversion (&gamma;)</label>
+              <span class="slider-val" id="val-gamma" style="color: var(--accent-gold);">3.0</span>
+            </div>
+            <input type="range" id="slider-gamma" min="0.5" max="6.0" step="0.1" value="3.0" />
+            <div class="slider-ticks"><span>0.5 (Aggressive)</span><span>3.0 (Typical)</span><span>6.0 (Conservative)</span></div>
+          </div>
+        </div>
+
+        <!-- Live Readouts -->
+        <div class="explorer-results">
+          <div class="result-kpis">
+            <div class="kpi-box">
+              <div class="kpi-label">Optimal Equity Share (k*)</div>
+              <div class="kpi-number" id="out-k">58.6%</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Certainty Equivalent Return</div>
+              <div class="kpi-number dark" id="out-ce">+1.32%</div>
+            </div>
+          </div>
+
+          <div class="alloc-bar-labels">
+            <span style="color: var(--accent-forest);">Equities: <span id="bar-eq-label">58.6%</span></span>
+            <span id="bar-safe-label" style="color: var(--ink-muted);">Safe Assets: 41.4%</span>
+          </div>
+          <div class="alloc-bar-track">
+            <div class="alloc-bar-eq" id="bar-eq" style="width: 58.6%;"></div>
+            <div class="alloc-bar-lev" id="bar-lev" style="width: 0%;"></div>
+          </div>
+
+          <div class="explorer-note" id="out-note">
+            With a typical risk aversion (&gamma; = 3.0), the Merton formula prescribes a balanced equity allocation alongside safe assets to maximize expected utility.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: BEHAVIORAL REALITY & REAL-WORLD CAUTIONS -->
+  <section id="sec-behavioral">
+    <div class="section-eyebrow"><span>Section 04</span></div>
+    <h2>Behavioral Reality &amp; Real-World Cautions</h2>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Prospect Theory vs. Expected Utility Theory</h3>
+        <p style="font-size: 0.92rem;">
+          Daniel Kahneman’s <strong>Prospect Theory</strong> is more accurate <em>descriptively</em> of how people actually behave: humans evaluate outcomes relative to their current wealth and weight small losses much more heavily than comparable gains.
+        </p>
+        <p style="font-size: 0.92rem;">
+          Yet while <strong>Expected Utility Theory</strong> isn’t perfect and doesn’t capture every behavioral quirk, it remains the <strong>optimal (prescriptive)</strong> guide for what rational investors <em>should</em> do.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Goal-Based Investing</h3>
+        <p style="font-size: 0.92rem;">
+          Expected utility naturally anchors <strong>goal-based investing</strong>: instead of chasing arbitrary market benchmarks, every sizing decision is judged by how effectively it improves the expected utility of funding concrete life goals—retirement, family security, and legacy.
+        </p>
+      </div>
+    </div>
+
+    <!-- Victor Haghani's LTCM Lesson -->
+    <div class="callout-gold">
+      <div style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-gold); margin-bottom: 0.3rem;">
+        Cautionary Case Study
+      </div>
+      <h3>Victor Haghani’s Wealth Allocation to LTCM</h3>
+      <p style="font-size: 0.92rem;">
+        Co-author Victor Haghani candidly recounts his own sizing mistake as a founding partner of <strong>Long-Term Capital Management (LTCM)</strong>. Even surrounded by Nobel laureates, he kept an outsized share of his personal net worth inside a heavily leveraged fund. When the 1998 crisis struck, violating optimal position sizing wiped out nearly his entire fortune—a firsthand lesson that inspired this book.
+      </p>
+    </div>
+  </section>
+
+  <!-- SECTION 5: LIFETIME UTILITY & DYNAMIC PROGRAMMING -->
+  <section id="sec-lifetime">
+    <div class="section-eyebrow"><span>Section 05</span></div>
+    <h2>Lifetime Utility &amp; Dynamic Programming</h2>
+
+    <p style="margin-bottom: 1.5rem;">
+      In 1969, <strong>Robert Merton and Paul Samuelson</strong> used <em>dynamic programming</em> to solve <strong>Expected Lifetime Utility</strong>—jointly optimizing how much to invest and how much to spend across an entire lifespan. Their conclusions overturn several staples of conventional retirement planning:
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <span class="pill pill-forest">Allocation &amp; Age</span>
+        <h3>Do Not Reduce Equity Exposure as You Age</h3>
+        <p style="font-size: 0.92rem;">
+          Unlike conventional planning, optimal lifetime utility says you <strong>do not automatically reduce equity exposure as you age</strong>. Rules like “100 minus age” are wrong—your equity share should be driven by expected excess return, volatility, and risk aversion.
+        </p>
+      </div>
+
+      <div class="card">
+        <span class="pill pill-forest">Spending</span>
+        <h3>Fractional Wealth Withdrawal Strategy</h3>
+        <p style="font-size: 0.92rem;">
+          Rather than spending a rigid, inflation-adjusted dollar amount each year, the optimal withdrawal strategy is to spend a <strong>fraction of your remaining wealth each year</strong> (calibrated to remaining horizon and expected return). You can never run out of money.
+        </p>
+      </div>
+
+      <div class="card">
+        <span class="pill pill-gold">Longevity Risk</span>
+        <h3>Fairly Priced Annuities Boost Consumption</h3>
+        <p style="font-size: 0.92rem;">
+          Assuming they are fairly priced, using <strong>annuities allows for higher lifetime consumption</strong> than self-insuring. Pooling longevity risk removes the fear of outliving your portfolio and unlocks mortality credits.
+        </p>
+      </div>
+
+      <div class="card">
+        <span class="pill pill-gold">Real Estate &amp; Taxes</span>
+        <h3>Real Estate (~1% Real) &amp; Tax Tailwinds</h3>
+        <p style="font-size: 0.92rem;">
+          Historically, <strong>real estate beats inflation by only ~1%</strong>, cautioning against over-concentrating net worth in a single property. Meanwhile, because capital gains taxes are deferred and share both upside and downside, <strong>taxes push the optimal equity share up from 63% to 75%</strong> over longer horizons.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: CONVENTIONAL WISDOM VS. THE MISSING BILLIONAIRES -->
+  <section id="sec-comparison">
+    <div class="section-eyebrow"><span>Section 06</span></div>
+    <h2>Conventional Wisdom vs. The Missing Billionaires</h2>
+    <p style="margin-bottom: 1.25rem;">
+      How Expected Utility Theory contrasts with mainstream personal finance advice across six core decisions.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Decision Area</th>
+            <th>Conventional Financial Advice</th>
+            <th>The Missing Billionaires (Expected Utility)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-dim">1. Age &amp; Equity Share</td>
+            <td class="col-conv">“100 minus age” in stocks (or “age in bonds”); steadily reduce equities as you get older.</td>
+            <td class="col-book">Age-based rules are wrong. Optimal equity share depends on expected return, variance, and risk aversion—not age.</td>
+          </tr>
+          <tr>
+            <td class="col-dim">2. Portfolio Rebalancing</td>
+            <td class="col-conv">Hold static, fixed weights (e.g., 60/40) regardless of market valuations.</td>
+            <td class="col-book">Dynamically adjust equity share as expected returns shift (e.g., using the Shiller CAPE ratio as a proxy).</td>
+          </tr>
+          <tr>
+            <td class="col-dim">3. Retirement Withdrawals</td>
+            <td class="col-conv">Fixed, inflation-adjusted dollar withdrawals (the classic “4% rule”).</td>
+            <td class="col-book">Withdraw a dynamic fraction of remaining wealth each year so spending adapts and ruin is avoided.</td>
+          </tr>
+          <tr>
+            <td class="col-dim">4. Primary Focus</td>
+            <td class="col-conv">Security selection—picking winning stocks, sectors, or star managers.</td>
+            <td class="col-book">Position sizing—calibrating risk relative to total wealth (fractional betting) and personal risk aversion.</td>
+          </tr>
+          <tr>
+            <td class="col-dim">5. Annuities</td>
+            <td class="col-conv">Often avoided due to perceived fees or reluctance to give up principal.</td>
+            <td class="col-book">Valuable when fairly priced; pools longevity risk to enable higher lifetime consumption.</td>
+          </tr>
+          <tr>
+            <td class="col-dim">6. Tax Impact on Equities</td>
+            <td class="col-conv">Assumed to drag down returns and discourage higher stock exposure.</td>
+            <td class="col-book">Deferred capital gains and shared volatility push optimal long-horizon equity share higher (63% &rarr; 75%).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="page-footer">
+    <p class="book-cite">The Missing Billionaires: A Guide to Better Financial Decisions — Victor Haghani &amp; James White</p>
+    <p>Waypoints Books &middot; Visual Study Guide &amp; Interactive Merton Share Explorer</p>
+  </footer>
+
+</main>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'waypoints-books:the-missing-billionaires';
+  const DEFAULTS = { mu: 4.5, sigma: 16.0, gamma: 3.0 };
+
+  const PRESETS = {
+    'typical':   { mu: 4.5, sigma: 16.0, gamma: 3.0 },
+    'merton':    { mu: 4.5, sigma: 16.0, gamma: 2.0 },
+    'kelly':     { mu: 4.5, sigma: 16.0, gamma: 1.0 },
+    'high-cape': { mu: 2.5, sigma: 16.0, gamma: 3.0 }
+  };
+
+  // Reading progress bar
+  const progressBar = document.getElementById('reading-progress');
+  window.addEventListener('scroll', function () {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressBar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+  }, { passive: true });
+
+  // Explorer DOM elements
+  const sliderMu = document.getElementById('slider-mu');
+  const sliderSigma = document.getElementById('slider-sigma');
+  const sliderGamma = document.getElementById('slider-gamma');
+
+  const valMu = document.getElementById('val-mu');
+  const valSigma = document.getElementById('val-sigma');
+  const valGamma = document.getElementById('val-gamma');
+
+  const outK = document.getElementById('out-k');
+  const outCe = document.getElementById('out-ce');
+  const barEq = document.getElementById('bar-eq');
+  const barLev = document.getElementById('bar-lev');
+  const barEqLabel = document.getElementById('bar-eq-label');
+  const barSafeLabel = document.getElementById('bar-safe-label');
+  const outNote = document.getElementById('out-note');
+  const btnReset = document.getElementById('btn-reset');
+
+  function loadState() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return Object.assign({}, DEFAULTS);
+      const parsed = JSON.parse(raw);
+      return {
+        mu: typeof parsed.mu === 'number' ? parsed.mu : DEFAULTS.mu,
+        sigma: typeof parsed.sigma === 'number' ? parsed.sigma : DEFAULTS.sigma,
+        gamma: typeof parsed.gamma === 'number' ? parsed.gamma : DEFAULTS.gamma
+      };
+    } catch (e) {
+      return Object.assign({}, DEFAULTS);
+    }
+  }
+
+  function saveState(state) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // Degrade quietly if storage is unavailable
+    }
+  }
+
+  function clearState() {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {
+      // Degrade quietly
+    }
+  }
+
+  function updateExplorer(shouldSave) {
+    const muPct = parseFloat(sliderMu.value);
+    const sigmaPct = parseFloat(sliderSigma.value);
+    const gamma = parseFloat(sliderGamma.value);
+
+    valMu.textContent = muPct.toFixed(1) + '%';
+    valSigma.textContent = sigmaPct.toFixed(1) + '%';
+    valGamma.textContent = gamma.toFixed(1);
+
+    const mu = muPct / 100;
+    const sigma = sigmaPct / 100;
+    const variance = sigma * sigma;
+
+    // Merton Share: k* = mu / (gamma * sigma^2)
+    const k = variance > 0 ? mu / (gamma * variance) : 0;
+    const kPct = k * 100;
+
+    // Certainty Equivalent Excess Return: CE = mu*k - 0.5*gamma*k^2*sigma^2
+    const ce = (mu * k) - (0.5 * gamma * k * k * variance);
+    const cePct = ce * 100;
+
+    outK.textContent = kPct.toFixed(1) + '%';
+    outCe.textContent = (cePct >= 0 ? '+' : '') + cePct.toFixed(2) + '%';
+
+    if (kPct <= 100) {
+      const safePct = Math.max(0, 100 - kPct);
+      barEq.style.width = Math.max(0, kPct) + '%';
+      barLev.style.width = '0%';
+      barEqLabel.textContent = kPct.toFixed(1) + '%';
+      barSafeLabel.textContent = 'Safe Assets: ' + safePct.toFixed(1) + '%';
+      barSafeLabel.style.color = 'var(--ink-muted)';
+    } else {
+      const levPct = kPct - 100;
+      barEq.style.width = '75%';
+      barLev.style.width = '25%';
+      barEqLabel.textContent = kPct.toFixed(1) + '% (Leveraged)';
+      barSafeLabel.textContent = 'Borrowing: ' + levPct.toFixed(1) + '%';
+      barSafeLabel.style.color = 'var(--accent-gold)';
+    }
+
+    let note = '';
+    if (muPct === 0) {
+      note = 'With 0% expected excess return, taking equity risk offers no reward—the optimal allocation is 100% in safe assets.';
+    } else if (kPct > 100) {
+      note = 'At γ = ' + gamma.toFixed(1) + ', the formula prescribes ' + kPct.toFixed(0) + '% equity exposure (using leverage). In practice, borrowing costs and non-normal crash risks usually warrant dialing back leverage.';
+    } else if (gamma <= 1.1) {
+      note = 'Near Full Kelly (γ ≈ 1): Maximizes long-term median wealth growth, but comes with severe volatility and deep drawdowns.';
+    } else if (gamma >= 1.8 && gamma <= 2.2) {
+      note = 'Near Merton / Half-Kelly baseline (γ ≈ 2): Captures most of Kelly’s long-term growth rate with dramatically smoother drawdowns.';
+    } else if (gamma >= 2.8 && gamma <= 3.3) {
+      note = 'Typical investor risk aversion (γ ≈ 3): Balances growth and downside protection—showing why most investors hold meaningful safe assets alongside equities.';
+    } else {
+      note = 'Optimal sizing dynamically balances your ' + muPct.toFixed(1) + '% expected excess return against ' + sigmaPct.toFixed(1) + '% volatility (squared) and risk aversion γ = ' + gamma.toFixed(1) + '.';
+    }
+    outNote.textContent = note;
+
+    if (shouldSave) {
+      saveState({ mu: muPct, sigma: sigmaPct, gamma: gamma });
+    }
+  }
+
+  function applyState(state, shouldSave) {
+    sliderMu.value = state.mu;
+    sliderSigma.value = state.sigma;
+    sliderGamma.value = state.gamma;
+    updateExplorer(shouldSave);
+  }
+
+  // Wire up sliders
+  [sliderMu, sliderSigma, sliderGamma].forEach(function (el) {
+    el.addEventListener('input', function () {
+      updateExplorer(true);
+    });
+  });
+
+  // Wire up presets
+  document.querySelectorAll('[data-preset]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const key = btn.getAttribute('data-preset');
+      if (PRESETS[key]) {
+        applyState(PRESETS[key], true);
+      }
+    });
+  });
+
+  // Wire up reset
+  btnReset.addEventListener('click', function () {
+    clearState();
+    applyState(DEFAULTS, false);
+  });
+
+  // Initialize from saved state
+  applyState(loadState(), false);
+})();
+</script>
+</body>
+</html>
